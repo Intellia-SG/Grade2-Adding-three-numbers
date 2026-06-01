@@ -11,6 +11,7 @@ export const storyPanels = [
     question: null,
     mascotLine: "Let's help Maya count! 🧮",
     addends: { a: 12, b: 25, c: 8, sum: 45, labelA: 'apples', labelB: 'oranges', labelC: 'mangoes' },
+    image: 'image 1.png',
   },
   {
     id: 1,
@@ -23,6 +24,7 @@ export const storyPanels = [
     mascotLine: 'There must be a faster way! 🤔',
     strategyIcon: '🔢',
     strategyName: 'Group & Count',
+    image: 'image 2.png',
   },
   {
     id: 2,
@@ -36,6 +38,7 @@ export const storyPanels = [
     strategyIcon: '🔟',
     strategyName: 'Make a Ten',
     highlight: [12, 8],
+    image: 'image 3.png',
   },
   {
     id: 3,
@@ -48,6 +51,7 @@ export const storyPanels = [
     mascotLine: '25 → 37 → 45! 🏃',
     strategyIcon: '⬆️',
     strategyName: 'Start Big',
+    image: 'image 4.png',
   },
   {
     id: 4,
@@ -58,5 +62,6 @@ export const storyPanels = [
     body: "Maya chose Make a Ten because it was the fastest. The answer is forty-five fruits! Uncle is so proud of Maya. Now you try!",
     question: "Can you add three numbers just like Maya?",
     mascotLine: "Your turn! Let's go! 🚀",
+    image: 'image 5.png',
   },
 ];
