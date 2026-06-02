@@ -2,182 +2,395 @@ import React, { useState, useEffect } from 'react';
 import { narrate, stopNarration } from '../../utils/audio.js';
 import { wonderNarration } from '../../utils/narration.js';
 
-const BALLOON_DATA = [
-  { id: 0, emoji: '🎈', color: '#ef4444', label: 'Red',    count: 3, group: 'red' },
-  { id: 1, emoji: '🎈', color: '#3b82f6', label: 'Blue',   count: 4, group: 'blue' },
-  { id: 2, emoji: '🎈', color: '#eab308', label: 'Yellow', count: 2, group: 'yellow' },
-];
-
-function generateBalloons() {
-  const balloons = [];
-  let idx = 0;
-  BALLOON_DATA.forEach((type) => {
-    for (let i = 0; i < type.count; i++) {
-      balloons.push({
-        id: idx++,
-        emoji: type.emoji,
-        color: type.color,
-        group: type.group,
-        left: 10 + Math.random() * 80,
-        top: 10 + Math.random() * 70,
-        delay: Math.random() * 2,
-        dur: 2.5 + Math.random() * 1.5,
-        popped: false,
-      });
-    }
-  });
-  return balloons;
-}
-
-function BalloonIcon({ color = '#ef4444', size = 36, className = '' }) {
-  // Simple SVG balloon so we can control colour across platforms
+/* ─── Balloon visual ──────────────────────────────────────────────── */
+function Balloon({ color, count, label, delay = '0s' }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" className={className} xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-      <ellipse cx="32" cy="22" rx="16" ry="18" fill={color} />
-      <ellipse cx="24" cy="16" rx="5" ry="3" fill="rgba(255,255,255,0.35)" />
-      <path d="M32 40 C30 44, 30 52, 32 56" stroke={color} strokeWidth="2" fill="none" strokeLinecap="round" />
-    </svg>
+    <div style={{
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      gap: '0.4rem',
+      animation: `wonderFloat 3s ease-in-out infinite`,
+      animationDelay: delay,
+    }}>
+      <div style={{
+        display: 'flex',
+        gap: '0.3rem',
+        flexWrap: 'wrap',
+        justifyContent: 'center',
+        maxWidth: '7rem',
+      }}>
+        {Array.from({ length: count }).map((_, i) => (
+          <span key={i} style={{ fontSize: 'clamp(1.6rem, 4vw, 2.2rem)' }}>
+            {color === 'red' ? '🔴' : color === 'blue' ? '🔵' : '🟡'}
+          </span>
+        ))}
+      </div>
+      <div style={{
+        background: 'rgba(255,255,255,0.12)',
+        border: '1px solid rgba(255,255,255,0.2)',
+        borderRadius: '2rem',
+        padding: '0.2rem 0.75rem',
+        fontSize: '0.8rem',
+        fontFamily: 'var(--font-body)',
+        color: 'var(--text-muted)',
+        fontWeight: 700,
+        letterSpacing: '0.02em',
+      }}>
+        {count} {label}
+      </div>
+    </div>
   );
 }
 
+/* ─── WonderPhase ─────────────────────────────────────────────────── */
 export default function WonderPhase({ state, dispatch, goToPhase, completePhase }) {
-  const [balloons, setBalloons] = useState(generateBalloons);
   const [revealed, setRevealed] = useState(false);
-  const [selected, setSelected] = useState(null);
 
   useEffect(() => {
     narrate(wonderNarration(), state.audioEnabled);
     return () => stopNarration();
   }, [state.audioEnabled]);
 
-  const popBalloon = (id) => {
-    setBalloons(prev => prev.map(b => b.id === id ? { ...b, popped: true } : b));
-  };
-
-  const poppedCount = balloons.filter(b => b.popped).length;
-  const allPopped = poppedCount === balloons.length;
-
-  const handleReveal = () => setRevealed(true);
-
   const handleContinue = () => {
     completePhase('wonder');
     goToPhase('story');
   };
 
-  const OPTIONS = [7, 8, 9, 10];
-
   return (
-    <div className="flex-col flex-center gap-2 w-full">
-      <div className="phase-chip">🔍 Phase 1 — Wonder</div>
+    <div className="wonder-root">
+      {/* ── Decorative orbiting blobs ── */}
+      <div className="wonder-blob wonder-blob-1" aria-hidden="true" />
+      <div className="wonder-blob wonder-blob-2" aria-hidden="true" />
 
-      <h2 className="section-title" style={{ fontSize: 'clamp(1.4rem,3.5vw,2rem)' }}>
-        Jake's <span className="highlight">Balloons</span>! 🎈
-      </h2>
+      <div className="wonder-inner">
 
-      {/* Mascot question */}
-      <div className="mascot-row" style={{ justifyContent: 'center' }}>
-        <div className="mascot-avatar">🤖</div>
-        <div className="mascot-bubble" style={{ borderRadius: '1rem 1rem 1rem 0.25rem' }}>
-          Jake has three red balloons, four blue ones, and two yellow ones. How many balloons in all?
+        {/* ── Badge / phase label ── */}
+        <div className="wonder-phase-badge">
+          <span className="wonder-phase-dot" />
+          WONDER
         </div>
-      </div>
 
-      {/* Balloon groups */}
-      <div className="balloon-count-row">
-        {BALLOON_DATA.map(type => (
-          <div className="balloon-group" key={type.group}>
-            <div className="balloon-group-label">{type.label}</div>
-            <div className="balloon-group-count" style={{ color: type.color, display: 'flex', gap: 6, justifyContent: 'center', alignItems: 'center' }}>
-              {Array.from({ length: type.count }).map((_, i) => (
-                <BalloonIcon key={i} color={type.color} size={28} />
-              ))}
-            </div>
-            <div style={{ fontSize: '0.85rem', fontWeight: 800, color: 'var(--text-muted)', marginTop: 4 }}>
-              {type.count}
-            </div>
+        {/* ── Mascot speech bubble ── */}
+        <div className="wonder-mascot-row">
+          <div className="wonder-mascot-emoji">🤖</div>
+          <div className="wonder-speech-bubble">
+            Hmm… I wonder something! 🤔
           </div>
-        ))}
-      </div>
-
-      {/* Balloon pop area */}
-      <div className="card w-full" style={{ padding: '1rem' }}>
-        <p style={{ textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.88rem', fontWeight: 700, marginBottom: '0.75rem' }}>
-          🖱️ Pop all the balloons to count them! ({poppedCount}/{balloons.length} popped)
-        </p>
-        <div className="balloon-area">
-          {balloons.map(b => (
-            !b.popped && (
-              <span
-                key={b.id}
-                className="balloon"
-                style={{
-                  left: `${b.left}%`,
-                  top: `${b.top}%`,
-                  animationDuration: `${b.dur}s`,
-                  animationDelay: `${b.delay}s`,
-                    fontSize: '2.2rem',
-                }}
-                onClick={() => popBalloon(b.id)}
-                role="button"
-                aria-label={`Pop ${b.group} balloon`}
-                tabIndex={0}
-                onKeyDown={e => e.key === 'Enter' && popBalloon(b.id)}
-              >
-                  <BalloonIcon color={b.color} size={36} />
-              </span>
-            )
-          ))}
-          {allPopped && (
-            <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '0.5rem' }}>
-              <span style={{ fontSize: '2rem' }}>🎉</span>
-              <span style={{ fontWeight: 800, color: 'var(--accent-gold)', fontSize: '1.1rem' }}>All popped! You counted {balloons.length}!</span>
-            </div>
-          )}
         </div>
-      </div>
 
-      {/* Mystery question */}
-      <div className="card w-full" style={{ textAlign: 'center' }}>
-        <div className="question-highlight">
-          ✨ "How many balloons does Jake have in all?" ✨
+        {/* ── Big question card ── */}
+        <div className="wonder-question-card">
+          <div className="wonder-question-glow" aria-hidden="true" />
+          <p className="wonder-question-text">
+            Jake has three red balloons, four blue ones, and two yellow ones.
+            <br />
+            <span className="wonder-question-highlight">How many balloons in all?</span>
+          </p>
         </div>
-        <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontWeight: 600, marginBottom: '1rem' }}>
-          Jake has <strong style={{ color: 'var(--accent-gold)' }}>3</strong> red +{' '}
-          <strong style={{ color: 'var(--accent-blue)' }}>4</strong> blue +{' '}
-          <strong style={{ color: '#eab308' }}>2</strong> yellow balloons.
-        </p>
 
+        {/* ── Visual balloon groups ── */}
+        <div className="wonder-balloon-row">
+          <Balloon color="red"    count={3} label="red"    delay="0s"    />
+          <div className="wonder-plus">+</div>
+          <Balloon color="blue"   count={4} label="blue"   delay="0.4s"  />
+          <div className="wonder-plus">+</div>
+          <Balloon color="yellow" count={2} label="yellow" delay="0.8s"  />
+          <div className="wonder-equals">=</div>
+          <div className="wonder-question-mark">?</div>
+        </div>
+
+        {/* ── Think-about-it hint ── */}
+        <div className="wonder-hint-card">
+          <span className="wonder-hint-icon">💡</span>
+          <p className="wonder-hint-text">
+            <strong>Think about it…</strong><br />
+            Can you count them all? Let's find out together!
+          </p>
+        </div>
+
+        {/* ── CTA buttons ── */}
         {!revealed ? (
-          <div className="mcq-grid" style={{ maxWidth: 320, margin: '0 auto' }}>
-            {OPTIONS.map(opt => (
-              <button
-                key={opt}
-                className={`mcq-btn ${selected === opt ? (opt === 9 ? 'correct' : 'incorrect') : ''}`}
-                onClick={() => { setSelected(opt); if (opt === 9) handleReveal(); else setTimeout(handleReveal, 800); }}
-                disabled={selected !== null}
-              >
-                {opt}
-              </button>
-            ))}
-          </div>
+          <button
+            className="wonder-btn-primary"
+            onClick={() => setRevealed(true)}
+          >
+            ✨ Let's Find Out!
+          </button>
         ) : (
-          <div style={{ animation: 'fadeIn 0.4s ease' }}>
-            <div style={{ fontSize: '3rem', marginBottom: '0.5rem' }}>🎈</div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.8rem', color: 'var(--accent-green)', marginBottom: '0.25rem' }}>
-              3 + 4 + 2 = 9!
-            </div>
-            <p style={{ color: 'var(--text-muted)', fontWeight: 600, fontSize: '0.9rem' }}>
-              Jake has <strong style={{ color: 'white' }}>9 balloons</strong> altogether!
-            </p>
+          <div className="wonder-revealed">
+            <div className="wonder-cheer">🎉</div>
+            <button
+              className="wonder-btn-continue"
+              onClick={handleContinue}
+            >
+              📖 Continue to Story →
+            </button>
           </div>
         )}
+
       </div>
 
-      {revealed && (
-        <button className="btn-primary" onClick={handleContinue} style={{ marginTop: '0.5rem' }}>
-          📖 Continue to Story →
-        </button>
-      )}
+      {/* ── Inline styles / keyframes ── */}
+      <style>{`
+        .wonder-root {
+          min-height: 100vh;
+          background: linear-gradient(160deg, var(--bg-deep) 0%, var(--bg-mid) 60%, #1e1b4b 100%);
+          padding: 2rem 1rem 3rem;
+          position: relative;
+          overflow: hidden;
+          display: flex;
+          align-items: flex-start;
+          justify-content: center;
+        }
+
+        /* blobs */
+        .wonder-blob {
+          position: fixed;
+          border-radius: 50%;
+          filter: blur(80px);
+          pointer-events: none;
+          z-index: 0;
+        }
+        .wonder-blob-1 {
+          width: 420px; height: 420px;
+          background: radial-gradient(circle, rgba(167,139,250,0.18) 0%, transparent 70%);
+          top: -120px; left: -120px;
+          animation: blobDrift 14s ease-in-out infinite;
+        }
+        .wonder-blob-2 {
+          width: 340px; height: 340px;
+          background: radial-gradient(circle, rgba(249,115,22,0.14) 0%, transparent 70%);
+          bottom: -80px; right: -80px;
+          animation: blobDrift 18s ease-in-out infinite reverse;
+        }
+        @keyframes blobDrift {
+          0%,100% { transform: translate(0,0) scale(1); }
+          50%      { transform: translate(40px,30px) scale(1.08); }
+        }
+
+        /* inner layout */
+        .wonder-inner {
+          position: relative;
+          z-index: 1;
+          max-width: 780px;
+          width: 100%;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1.75rem;
+          padding-top: 1rem;
+        }
+
+        /* phase badge */
+        .wonder-phase-badge {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          background: rgba(249,115,22,0.15);
+          border: 1px solid rgba(249,115,22,0.35);
+          border-radius: 2rem;
+          padding: 0.3rem 1rem;
+          font-family: var(--font-body);
+          font-size: 0.75rem;
+          font-weight: 800;
+          letter-spacing: 0.1em;
+          color: var(--primary);
+          text-transform: uppercase;
+        }
+        .wonder-phase-dot {
+          width: 7px; height: 7px;
+          border-radius: 50%;
+          background: var(--primary);
+          animation: pulseDot 1.5s ease-in-out infinite;
+        }
+        @keyframes pulseDot {
+          0%,100% { opacity: 1; transform: scale(1); }
+          50%      { opacity: 0.5; transform: scale(1.4); }
+        }
+
+        /* mascot row */
+        .wonder-mascot-row {
+          display: flex;
+          align-items: center;
+          gap: 0.85rem;
+          justify-content: center;
+          flex-wrap: wrap;
+        }
+        .wonder-mascot-emoji {
+          font-size: clamp(2.2rem, 6vw, 3.2rem);
+          filter: drop-shadow(0 0 18px rgba(167,139,250,0.6));
+          animation: wonderFloat 4s ease-in-out infinite;
+        }
+        .wonder-speech-bubble {
+          background: #fff;
+          color: var(--bg-deep);
+          padding: 0.7rem 1.2rem;
+          border-radius: 1.5rem 1.5rem 1.5rem 0.25rem;
+          font-family: var(--font-body);
+          font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+          font-weight: 700;
+          max-width: 280px;
+          box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+          position: relative;
+        }
+
+        /* question card */
+        .wonder-question-card {
+          width: 100%;
+          background: var(--bg-card);
+          border: 2px solid rgba(249,115,22,0.4);
+          border-radius: var(--radius-xl);
+          padding: 2.25rem 2rem;
+          text-align: center;
+          position: relative;
+          overflow: hidden;
+          box-shadow: 0 0 0 1px rgba(249,115,22,0.12),
+                      0 12px 40px rgba(0,0,0,0.35),
+                      inset 0 1px 0 rgba(255,255,255,0.07);
+        }
+        .wonder-question-glow {
+          position: absolute;
+          inset: 0;
+          background: radial-gradient(ellipse at 50% 0%, rgba(249,115,22,0.12) 0%, transparent 65%);
+          pointer-events: none;
+        }
+        .wonder-question-text {
+          font-family: var(--font-display);
+          font-size: clamp(1.25rem, 4vw, 1.85rem);
+          color: var(--text-white);
+          line-height: 1.45;
+          position: relative;
+          z-index: 1;
+        }
+        .wonder-question-highlight {
+          color: var(--accent-gold);
+        }
+
+        /* balloon row */
+        .wonder-balloon-row {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: clamp(0.5rem, 2vw, 1.25rem);
+          flex-wrap: wrap;
+          background: var(--bg-card);
+          border: 1px solid var(--border-subtle);
+          border-radius: var(--radius-xl);
+          padding: 1.5rem 2rem;
+          width: 100%;
+          box-shadow: var(--shadow-card);
+        }
+        .wonder-plus,
+        .wonder-equals {
+          font-family: var(--font-display);
+          font-size: clamp(1.8rem, 5vw, 2.6rem);
+          color: var(--accent-gold);
+          line-height: 1;
+          padding: 0 0.1rem;
+          opacity: 0.85;
+        }
+        .wonder-question-mark {
+          font-family: var(--font-display);
+          font-size: clamp(2.4rem, 7vw, 3.6rem);
+          color: var(--primary);
+          animation: pulseDot 1.8s ease-in-out infinite;
+          line-height: 1;
+        }
+
+        /* hint card */
+        .wonder-hint-card {
+          display: flex;
+          gap: 0.85rem;
+          align-items: flex-start;
+          background: rgba(251,191,36,0.08);
+          border: 1.5px solid rgba(251,191,36,0.3);
+          border-radius: var(--radius-lg);
+          padding: 1.1rem 1.4rem;
+          width: 100%;
+          box-shadow: 0 4px 18px rgba(251,191,36,0.08);
+        }
+        .wonder-hint-icon {
+          font-size: 1.5rem;
+          flex-shrink: 0;
+          filter: drop-shadow(0 0 6px rgba(251,191,36,0.5));
+        }
+        .wonder-hint-text {
+          font-family: var(--font-body);
+          font-size: 0.95rem;
+          line-height: 1.65;
+          color: var(--text-muted);
+        }
+        .wonder-hint-text strong {
+          color: var(--accent-gold);
+          display: block;
+          margin-bottom: 0.2rem;
+          font-size: 1rem;
+        }
+
+        /* CTA primary */
+        .wonder-btn-primary {
+          background: linear-gradient(135deg, var(--primary) 0%, #fb923c 100%);
+          color: #fff;
+          border: none;
+          padding: 0.9rem 2.8rem;
+          font-family: var(--font-display);
+          font-size: clamp(1.1rem, 3vw, 1.35rem);
+          border-radius: var(--radius-lg);
+          cursor: pointer;
+          box-shadow: var(--shadow-btn), 0 0 0 3px rgba(249,115,22,0.2);
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+          letter-spacing: 0.02em;
+        }
+        .wonder-btn-primary:hover {
+          transform: translateY(-2px) scale(1.03);
+          box-shadow: 0 8px 28px rgba(249,115,22,0.55), 0 0 0 3px rgba(249,115,22,0.25);
+        }
+        .wonder-btn-primary:active {
+          transform: scale(0.97);
+        }
+
+        /* revealed state */
+        .wonder-revealed {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 1rem;
+          animation: fadeUp 0.45s ease both;
+        }
+        .wonder-cheer {
+          font-size: 2.8rem;
+          animation: wonderFloat 1.2s ease-in-out infinite;
+        }
+        .wonder-btn-continue {
+          background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+          color: #fff;
+          border: none;
+          padding: 0.9rem 2.4rem;
+          font-family: var(--font-display);
+          font-size: clamp(1rem, 3vw, 1.25rem);
+          border-radius: var(--radius-lg);
+          cursor: pointer;
+          box-shadow: 0 6px 20px rgba(16,185,129,0.4);
+          transition: transform 0.2s ease, box-shadow 0.2s ease;
+          letter-spacing: 0.02em;
+        }
+        .wonder-btn-continue:hover {
+          transform: translateY(-2px) scale(1.03);
+          box-shadow: 0 10px 28px rgba(16,185,129,0.55);
+        }
+        .wonder-btn-continue:active { transform: scale(0.97); }
+
+        /* animations */
+        @keyframes wonderFloat {
+          0%,100% { transform: translateY(0px); }
+          50%      { transform: translateY(-10px); }
+        }
+        @keyframes fadeUp {
+          from { opacity: 0; transform: translateY(16px); }
+          to   { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </div>
   );
 }

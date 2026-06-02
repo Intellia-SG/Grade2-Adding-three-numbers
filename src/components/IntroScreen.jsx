@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { narrate, stopNarration, ask, encourage } from '../utils/audio.js';
+import React from 'react';
+import { ask, encourage } from '../utils/audio.js';
 
 const JOURNEY_STEPS = [
   { icon: '🔍', label: 'Wonder',   sub: 'A mystery question' },
@@ -10,14 +10,6 @@ const JOURNEY_STEPS = [
 ];
 
 export default function IntroScreen({ state, dispatch, goToPhase }) {
-  useEffect(() => {
-    narrate([
-      ask("Jake has three red balloons, four blue ones, and two yellow ones. How many balloons in all?"),
-      encourage("Can you count them all? Let's find out together!"),
-    ], state.audioEnabled);
-    return () => stopNarration();
-  }, [state.audioEnabled]);
-
   return (
     <div className="flex-col flex-center gap-3 w-full" style={{ paddingTop: '1rem' }}>
       {/* Grade chip */}

@@ -231,6 +231,11 @@ export default function PlayPhase({ state, dispatch, goToPhase, completePhase, s
   const [worldXP, setWorldXP] = useState(0);
   const [incorrectIds, setIncorrectIds] = useState([]);
 
+  // Stop any in-progress narration when this phase unmounts (module switch)
+  useEffect(() => {
+    return () => stopNarration();
+  }, []);
+
   const startWorld = useCallback((worldIdx) => {
     dispatch({ type: 'SET_WORLD', payload: worldIdx });
     // Get 10 questions for this world, prefer matching world index, fill from shuffled pool
