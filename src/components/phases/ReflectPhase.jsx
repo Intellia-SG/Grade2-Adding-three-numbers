@@ -1,12 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { narrate, stopNarration } from '../../utils/audio.js';
 import { reflectNarration } from '../../utils/narration.js';
-import { calcStars } from '../../utils/scoring.js';
+import FormattedText from '../shared/FormattedText.jsx';
 
 const REFLECT_PROMPTS = [
-  { icon: '🤔', q: 'Which adding strategy did you like best today? Why?' },
-  { icon: '🌍', q: 'Can you think of a time when adding three things would be useful?' },
-  { icon: '🤖', q: 'Teach LearnFlow! Explain how to use Make-a-Ten in your own words.' },
+  { icon: '🤔', q: 'Which **adding strategy** did you like best today? Why?' },
+  { icon: '🌍', q: 'Can you think of a time when **adding three things** would be useful?' },
+  { icon: '🤖', q: 'Teach LearnFlow! Explain how to use **Make-a-Ten** in your own words.' },
 ];
 
 function PromptCard({ prompt, idx, onSubmit }) {
@@ -42,7 +42,7 @@ function PromptCard({ prompt, idx, onSubmit }) {
   return (
     <div className="card w-full">
       <div className="reflect-prompt">
-        {prompt.icon} {prompt.q}
+        {prompt.icon} <FormattedText text={prompt.q} />
       </div>
       <textarea
         className="journal-textarea"
@@ -111,7 +111,7 @@ export default function ReflectPhase({ state, dispatch, goToPhase, completePhase
           Journey Complete!
         </h2>
         <p style={{ color: 'var(--text-muted)', fontWeight: 700, maxWidth: 400 }}>
-          You have mastered Adding Three Numbers! You explored all five phases and showed amazing thinking.
+          <FormattedText text="You have mastered **Adding Three Numbers**! You explored all five phases and showed amazing thinking." />
         </p>
 
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: '1rem', width: '100%', maxWidth: 360 }}>
@@ -128,12 +128,12 @@ export default function ReflectPhase({ state, dispatch, goToPhase, completePhase
           ))}
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '1rem' }}>
           <button className="btn-secondary" onClick={() => dispatch({ type: 'RESET_SESSION' })}>
             🔄 Start Again
           </button>
           <button className="btn-primary" onClick={() => goToPhase('play')}>
-            🎮 Keep Playing
+            🎮 Keep Practising
           </button>
         </div>
       </div>
@@ -148,7 +148,6 @@ export default function ReflectPhase({ state, dispatch, goToPhase, completePhase
         What did you <span className="highlight">learn</span>? 🧠
       </h2>
 
-      {/* Progress */}
       <div style={{ display: 'flex', gap: '0.5rem', alignSelf: 'flex-end', fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 700 }}>
         {REFLECT_PROMPTS.map((_, i) => (
           <span key={i} style={{ color: i < promptIdx ? 'var(--accent-green)' : i === promptIdx ? 'var(--primary)' : 'var(--text-dim)' }}>
@@ -165,9 +164,14 @@ export default function ReflectPhase({ state, dispatch, goToPhase, completePhase
         </button>
       )}
 
-      <button className="btn-secondary" onClick={() => goToPhase('play')} style={{ alignSelf: 'flex-start' }}>
-        ← Back to Play
-      </button>
+      <div style={{ display: 'flex', gap: '0.75rem', alignSelf: 'flex-start' }}>
+        <button className="btn-secondary" onClick={() => goToPhase('play')}>
+          ← Back to Practice
+        </button>
+        <button className="btn-secondary" onClick={() => goToPhase('intro')}>
+          🏠 Home
+        </button>
+      </div>
     </div>
   );
 }

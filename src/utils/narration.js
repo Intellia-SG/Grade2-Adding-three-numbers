@@ -1,23 +1,22 @@
 // src/utils/narration.js
 // Phase narration segment builders
-// IMPORTANT: Text strings here MUST EXACTLY match text in audioMap AND in UI components
 
 import { say, ask, cheer, emphasize, think, celebrate, instruct, encourage } from './audio.js';
 
 export function wonderNarration() {
   return [
-    ask("Jake has three red balloons, four blue ones, and two yellow ones. How many balloons in all?"),
+    ask("Wei Ming has three red balloons, four blue ones, and two yellow ones. How many balloons in all?"),
     encourage("Can you count them all? Let's find out together!"),
   ];
 }
 
 export function storyNarration(panelIndex) {
   const panels = [
-    [say("Maya loves helping at her uncle's fruit stall. Today there are three big trays of fruit. One tray has twelve apples, one has twenty-five oranges, and one has eight mangoes. Uncle asks: How many fruits are there altogether?")],
-    [think("Maya starts by counting every single fruit. She groups them all together into one big pile and counts from the beginning. It works — but it takes a long time!")],
-    [emphasize("Then her uncle whispers a secret! Look for two numbers that make ten! Twelve and eight make twenty! Then add twenty-five. That is so much faster!")],
+    [say("Wei Ming loves helping at his uncle's fruit stall. Today there are three big trays of fruit. One tray has twelve apples, one has twenty-five oranges, and one has eight mangoes. Uncle asks: How many fruits are there altogether?")],
+    [think("Wei Ming starts by counting every single fruit. He groups them all together into one big pile and counts from the beginning. It works — but it takes a long time!")],
+    [emphasize("Then his uncle whispers a secret! Look for two numbers that make ten! Twelve and eight make twenty! Then add twenty-five. That is so much faster!")],
     [encourage("You can also start with the biggest number. Start with twenty-five, then add twelve, then add eight. Hop along the number line. Twenty-five... thirty-seven... forty-five!")],
-    [celebrate("Maya chose Make a Ten because it was the fastest. The answer is forty-five fruits! Uncle is so proud of Maya. Now you try!")],
+    [celebrate("Wei Ming chose Make a Ten because it was the fastest. The answer is forty-five fruits! Uncle is so proud of Wei Ming. Now you try!")],
   ];
   return panels[panelIndex] || [];
 }
@@ -32,13 +31,15 @@ export function simulateStationIntro(stationIndex) {
 }
 
 export function questionNarration(question) {
-  return [ask(question.questionText)];
+  // Strip bold formatting symbols if present in questionText
+  const cleanText = (question.questionText || '').replace(/\*\*/g, '');
+  return [ask(cleanText)];
 }
 
 export function hintNarration(question, level) {
-  return level === 1
-    ? [think(question.hint1)]
-    : [think(question.hint2)];
+  const text = level === 1 ? question.hint1 : question.hint2;
+  const cleanText = (text || '').replace(/\*\*/g, '');
+  return [think(cleanText)];
 }
 
 export function feedbackNarration(isCorrect) {

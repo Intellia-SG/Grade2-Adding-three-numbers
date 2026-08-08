@@ -1,13 +1,17 @@
 // src/utils/audioMap.js
-// AUTO-GENERATED — do not edit. Run: node scripts/generate_audio.js
 
 export const audioMap = {
+  "Wei Ming has three red balloons, four blue ones, and two yellow ones. How many balloons in all?": "/assets/audio/audio_jake_has_three_red_balloons_four_blue_ones_an_0.mp3",
   "Jake has three red balloons, four blue ones, and two yellow ones. How many balloons in all?": "/assets/audio/audio_jake_has_three_red_balloons_four_blue_ones_an_0.mp3",
   "Can you count them all? Let's find out together!": "/assets/audio/audio_can_you_count_them_all_let_s_find_out_togethe_1.mp3",
+  "Wei Ming loves helping at his uncle's fruit stall. Today there are three big trays of fruit. One tray has twelve apples, one has twenty-five oranges, and one has eight mangoes. Uncle asks: How many fruits are there altogether?": "/assets/audio/audio_maya_loves_helping_at_her_uncle_s_fruit_stall_2.mp3",
   "Maya loves helping at her uncle's fruit stall. Today there are three big trays of fruit. One tray has twelve apples, one has twenty-five oranges, and one has eight mangoes. Uncle asks: How many fruits are there altogether?": "/assets/audio/audio_maya_loves_helping_at_her_uncle_s_fruit_stall_2.mp3",
+  "Wei Ming starts by counting every single fruit. He groups them all together into one big pile and counts from the beginning. It works — but it takes a long time!": "/assets/audio/audio_maya_starts_by_counting_every_single_fruit_sh_3.mp3",
   "Maya starts by counting every single fruit. She groups them all together into one big pile and counts from the beginning. It works — but it takes a long time!": "/assets/audio/audio_maya_starts_by_counting_every_single_fruit_sh_3.mp3",
+  "Then his uncle whispers a secret! Look for two numbers that make ten! Twelve and eight make twenty! Then add twenty-five. That is so much faster!": "/assets/audio/audio_then_her_uncle_whispers_a_secret_look_for_two_4.mp3",
   "Then her uncle whispers a secret! Look for two numbers that make ten! Twelve and eight make twenty! Then add twenty-five. That is so much faster!": "/assets/audio/audio_then_her_uncle_whispers_a_secret_look_for_two_4.mp3",
   "You can also start with the biggest number. Start with twenty-five, then add twelve, then add eight. Hop along the number line. Twenty-five... thirty-seven... forty-five!": "/assets/audio/audio_you_can_also_start_with_the_biggest_number_st_5.mp3",
+  "Wei Ming chose Make a Ten because it was the fastest. The answer is forty-five fruits! Uncle is so proud of Wei Ming. Now you try!": "/assets/audio/audio_maya_chose_make_a_ten_because_it_was_the_fast_6.mp3",
   "Maya chose Make a Ten because it was the fastest. The answer is forty-five fruits! Uncle is so proud of Maya. Now you try!": "/assets/audio/audio_maya_chose_make_a_ten_because_it_was_the_fast_6.mp3",
   "Welcome to the Counter Collector! Drag the objects from each basket into the big tray. Watch your number bond fill up!": "/assets/audio/audio_welcome_to_the_counter_collector_drag_the_obj_7.mp3",
   "Time for the Ten-Frame Builder! Find two numbers that make ten. Then add the third number. Make-a-Ten is your superpower!": "/assets/audio/audio_time_for_the_ten_frame_builder_find_two_numbe_8.mp3",

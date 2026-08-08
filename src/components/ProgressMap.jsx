@@ -4,7 +4,7 @@ const PHASES = [
   { key: 'wonder',   label: 'Wonder',   icon: '🔍', num: '01' },
   { key: 'story',    label: 'Story',    icon: '📖', num: '02' },
   { key: 'simulate', label: 'Simulate', icon: '✏️', num: '03' },
-  { key: 'play',     label: 'Play',     icon: '🎮', num: '04' },
+  { key: 'play',     label: 'Practice', icon: '🎮', num: '04' },
   { key: 'reflect',  label: 'Reflect',  icon: '📓', num: '05' },
 ];
 

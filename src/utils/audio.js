@@ -1,17 +1,13 @@
 // src/utils/audio.js
 // ─────────────────────────────────────────────────────────────────────────────
 // Audio engine:
-//
-//  PRIMARY → Static pre-generated .mp3 files from public/assets/audio/
-//            Looked up instantly via audioMap[text] — zero latency, no API key at runtime
-//
-// If an mp3 is not found in the audioMap the segment is silently skipped.
-// Web Speech API fallback has been intentionally removed.
+//  PRIMARY → Static pre-generated .mp3 files from public/assets/audio/ (audioMap[text])
+//  FALLBACK → Web Speech API (window.speechSynthesis) for 100% voice coverage across all questions & hints
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { audioMap } from './audioMap.js';
 
-// ── Segment helpers (used by narration.js to build segment arrays) ─────────────
+// ── Segment helpers ────────────────────────────────────────────────────────────
 export const say       = (text) => ({ text, style: 'statement' });
 export const ask       = (text) => ({ text, style: 'question' });
 export const cheer     = (text) => ({ text, style: 'celebration' });
@@ -26,7 +22,7 @@ let _muted        = false;
 let _queueId      = Symbol();
 let _activeAudio  = null;      // currently playing HTMLAudioElement
 
-// ── Sync mute state from React (App.jsx calls this on every toggle) ────────────
+// ── Sync mute state from React ─────────────────────────────────────────────────
 export function setMuted(muted) {
   _muted = muted;
   if (muted) _halt();
@@ -43,9 +39,12 @@ function _halt() {
     _activeAudio.removeAttribute('src');
     _activeAudio = null;
   }
+  if (typeof window !== 'undefined' && window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
 }
 
-// ── Play a single .mp3 by path ─────────────────────────────────────────────────
+// ── Play static MP3 file ───────────────────────────────────────────────────────
 function _playMp3(path) {
   const myQueueId = _queueId;
   return new Promise((resolve) => {
@@ -73,20 +72,58 @@ function _playMp3(path) {
 
       _activeAudio = audio;
       audio.addEventListener('ended', done, { once: true });
-      audio.addEventListener('error', done, { once: true }); // file missing → resolve so queue continues
-      audio.play().catch(done);                                // autoplay blocked → resolve silently
+      audio.addEventListener('error', done, { once: true });
+      audio.play().catch(done);
     };
 
     Promise.resolve().then(start);
   });
 }
 
+// ── Fallback Web Speech API synthesis ─────────────────────────────────────────
+function _speakText(text) {
+  const myQueueId = _queueId;
+  return new Promise((resolve) => {
+    if (typeof window === 'undefined' || !window.speechSynthesis || _muted) {
+      return resolve();
+    }
+
+    // Clean markdown bold syntax if present
+    const cleanText = text.replace(/\*\*/g, '');
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.rate = 0.95;
+    utterance.pitch = 1.05;
+
+    // Pick a friendly English voice if available
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find(v => v.lang.startsWith('en') && (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Samantha')));
+    if (preferred) utterance.voice = preferred;
+
+    let finished = false;
+    const done = () => {
+      if (!finished) {
+        finished = true;
+        resolve();
+      }
+    };
+
+    utterance.onend = done;
+    utterance.onerror = done;
+
+    if (_queueId !== myQueueId || _muted) return done();
+
+    window.speechSynthesis.speak(utterance);
+
+    // Timeout safety net in case SpeechSynthesis hangs
+    setTimeout(done, Math.max(3000, cleanText.length * 100));
+  });
+}
+
 // ── Public: narrate a list of segments sequentially ───────────────────────────
-// audioEnabled is passed directly from React state — single source of truth.
 export async function narrate(segments, audioEnabled) {
   if (!segments?.length || _muted || !audioEnabled) return;
 
-  _halt(); // stop anything currently playing
+  _halt();
 
   const myId  = Symbol();
   _queueId    = myId;
@@ -95,13 +132,14 @@ export async function narrate(segments, audioEnabled) {
     if (_queueId !== myId || _muted || !audioEnabled) return;
 
     const { text } = segments[i];
+    if (!text) continue;
 
-    // Play pre-generated static mp3; silently skip if not in audioMap
     const mp3Path = audioMap[text];
     if (mp3Path) {
       await _playMp3(mp3Path);
+    } else {
+      await _speakText(text);
     }
-    // No fallback — segments without a mapped mp3 are intentionally skipped
   }
 }
 

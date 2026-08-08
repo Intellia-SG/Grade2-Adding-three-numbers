@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { narrate, stopNarration } from '../../utils/audio.js';
-import { feedbackNarration, hintNarration } from '../../utils/narration.js';
+import { feedbackNarration, hintNarration, questionNarration } from '../../utils/narration.js';
 import { calcXP, calcStars } from '../../utils/scoring.js';
 import { fisherYatesShuffle } from '../../utils/shuffle.js';
 import { questionBank } from '../../data/questionBank.js';
 import ThreePartBond from '../shared/ThreePartBond.jsx';
+import ModalPopup from '../shared/ModalPopup.jsx';
+import FormattedText from '../shared/FormattedText.jsx';
 
 const WORLD_NAMES = [
   'Balloon Park','Fruit Stall','Playground','Hawker Centre','Library',
@@ -12,29 +14,6 @@ const WORLD_NAMES = [
 ];
 const WORLD_EMOJIS = ['🎈','🍎','🛝','🍜','📚','🌸','🚌','🏅','🌃','🎊'];
 const QS_PER_WORLD = 10;
-
-// ─── Feedback overlay ─────────────────────────────────────────────────────────
-function FeedbackOverlay({ isCorrect, question, earnedXP, onNext }) {
-  return (
-    <div className="feedback-overlay">
-      <div className="feedback-card">
-        <span className="feedback-emoji">{isCorrect ? '🌟' : '💪'}</span>
-        <div className={`feedback-title ${isCorrect ? 'correct' : 'incorrect'}`}>
-          {isCorrect ? 'Excellent!' : 'Not Quite!'}
-        </div>
-        {isCorrect && earnedXP > 0 && (
-          <div style={{ color: 'var(--accent-gold)', fontWeight: 800, fontSize: '1rem', marginBottom: '0.5rem' }}>
-            +{earnedXP} XP ⚡
-          </div>
-        )}
-        <p className="feedback-explanation">{question.explanation}</p>
-        <button className="btn-primary" style={{ width: '100%' }} onClick={onNext}>
-          {isCorrect ? 'Next Question →' : 'Try Again →'}
-        </button>
-      </div>
-    </div>
-  );
-}
 
 // ─── World select screen ──────────────────────────────────────────────────────
 function WorldSelect({ worldScores, currentWorld, onSelect }) {
@@ -71,19 +50,20 @@ function WorldSelect({ worldScores, currentWorld, onSelect }) {
   );
 }
 
-// ─── Question renderer ────────────────────────────────────────────────────────
-function QuestionCard({ question, onAnswer, hintLevel, onHint, attempts }) {
+// ─── Question card ────────────────────────────────────────────────────────────
+function QuestionCard({ question, onAnswer, hintLevel, onShowHint, attempts }) {
   const [selected, setSelected] = useState(null);
 
-  useEffect(() => { setSelected(null); }, [question.id]);
+  // Reset selected option whenever question changes OR when attempts increment on wrong answer
+  useEffect(() => {
+    setSelected(null);
+  }, [question.id, attempts]);
 
   const handleSelect = (opt) => {
     if (selected !== null) return;
     setSelected(opt);
-    setTimeout(() => onAnswer(opt), 600);
+    setTimeout(() => onAnswer(opt), 300);
   };
-
-  const isString = typeof question.correctAnswer === 'string';
 
   return (
     <div className="question-card">
@@ -118,7 +98,7 @@ function QuestionCard({ question, onAnswer, hintLevel, onHint, attempts }) {
         </div>
       )}
 
-      {/* Number sentence visual — show ? only for the missing slot */}
+      {/* Number sentence visual */}
       {(question.visual === 'sentence' || question.visual === 'picture') && (
         <div className="number-sentence" style={{ marginBottom: '0.75rem' }}>
           <span className="ns-num">
@@ -139,24 +119,15 @@ function QuestionCard({ question, onAnswer, hintLevel, onHint, attempts }) {
         </div>
       )}
 
-      <p className="question-text">{question.questionText}</p>
-
-      {/* Hint */}
-      {hintLevel > 0 && (
-        <div className="hint-box">
-          💡 {hintLevel === 1 ? question.hint1 : question.hint2}
-        </div>
-      )}
+      <p className="question-text">
+        <FormattedText text={question.questionText} />
+      </p>
 
       {/* Options */}
       <div className="mcq-grid" style={{ marginTop: '1rem' }}>
         {question.options.map((opt, i) => {
           const isCorrect = opt === question.correctAnswer || String(opt) === String(question.correctAnswer);
           const isSelected = selected !== null && (opt === selected || String(opt) === String(selected));
-          // Only colour the button the student actually clicked:
-          //   clicked + right  → green
-          //   clicked + wrong  → red
-          //   not clicked      → no colour (never reveal the correct one)
           const cls = isSelected ? (isCorrect ? 'correct' : 'incorrect') : '';
           return (
             <button
@@ -171,19 +142,17 @@ function QuestionCard({ question, onAnswer, hintLevel, onHint, attempts }) {
         })}
       </div>
 
-      {/* Hint button */}
-      {hintLevel < 2 && attempts > 0 && (
-        <div style={{ textAlign: 'center', marginTop: '0.75rem' }}>
-          <button className="hint-btn" onClick={onHint}>
-            💡 Show Hint {hintLevel + 1}
-          </button>
-        </div>
-      )}
+      {/* Hint trigger button */}
+      <div style={{ textAlign: 'center', marginTop: '1rem' }}>
+        <button className="hint-btn" onClick={onShowHint}>
+          💡 {hintLevel > 0 ? `View Hint (${hintLevel}/2)` : 'Need a Hint?'}
+        </button>
+      </div>
     </div>
   );
 }
 
-// ─── Results screen ───────────────────────────────────────────────────────────
+// ─── World results screen ──────────────────────────────────────────────────────
 function WorldResults({ world, score, total, stars, xpEarned, onNext, onRetry, isLastWorld }) {
   return (
     <div className="flex-col flex-center gap-2 w-full" style={{ textAlign: 'center' }}>
@@ -208,7 +177,7 @@ function WorldResults({ world, score, total, stars, xpEarned, onNext, onRetry, i
       {xpEarned > 0 && (
         <div style={{ color: 'var(--accent-gold)', fontWeight: 800 }}>+{xpEarned} XP earned ⚡</div>
       )}
-      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center' }}>
+      <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', justifyContent: 'center', marginTop: '1rem' }}>
         <button className="btn-secondary" onClick={onRetry}>🔄 Retry World</button>
         {!isLastWorld
           ? <button className="btn-primary" onClick={onNext}>Next World →</button>
@@ -227,33 +196,42 @@ export default function PlayPhase({ state, dispatch, goToPhase, completePhase, s
   const [score, setScore] = useState(0);
   const [feedback, setFeedback] = useState(null); // {isCorrect, earnedXP}
   const [hintLevel, setHintLevel] = useState(0);
+  const [showHintModal, setShowHintModal] = useState(false);
+  const [showExitModal, setShowExitModal] = useState(false);
   const [attempts, setAttempts] = useState(0);
   const [worldXP, setWorldXP] = useState(0);
-  const [incorrectIds, setIncorrectIds] = useState([]);
 
-  // Stop any in-progress narration when this phase unmounts (module switch)
   useEffect(() => {
     return () => stopNarration();
   }, []);
 
   const startWorld = useCallback((worldIdx) => {
     dispatch({ type: 'SET_WORLD', payload: worldIdx });
-    // Get 10 questions for this world, prefer matching world index, fill from shuffled pool
     const worldQs = questionBank.filter(q => q.world === worldIdx);
     const otherQs = questionBank.filter(q => q.world !== worldIdx);
     const pool = [...fisherYatesShuffle(worldQs), ...fisherYatesShuffle(otherQs)].slice(0, QS_PER_WORLD);
-    setWorldQuestions(pool);
+    const shuffledPool = pool.map(q => ({
+      ...q,
+      options: fisherYatesShuffle(q.options),
+    }));
+    setWorldQuestions(shuffledPool);
     setQIdx(0);
     setScore(0);
     setWorldXP(0);
     setHintLevel(0);
     setAttempts(0);
     setFeedback(null);
-    setIncorrectIds([]);
     setMode('playing');
   }, [dispatch]);
 
   const currentQ = worldQuestions[qIdx];
+
+  // Voice narrate every question when it loads
+  useEffect(() => {
+    if (mode === 'playing' && currentQ) {
+      narrate(questionNarration(currentQ), state.audioEnabled);
+    }
+  }, [mode, currentQ, state.audioEnabled]);
 
   const handleAnswer = useCallback((answer) => {
     const isCorrect = String(answer) === String(currentQ.correctAnswer);
@@ -266,7 +244,6 @@ export default function PlayPhase({ state, dispatch, goToPhase, completePhase, s
       if (earned > 0) setXpFloater({ value: earned, key: Date.now() });
     } else {
       dispatch({ type: 'ANSWER_INCORRECT' });
-      setIncorrectIds(ids => [...ids, currentQ.id]);
       setAttempts(a => a + 1);
     }
 
@@ -275,10 +252,12 @@ export default function PlayPhase({ state, dispatch, goToPhase, completePhase, s
   }, [currentQ, attempts, hintLevel, dispatch, state.audioEnabled, setXpFloater]);
 
   const handleFeedbackNext = useCallback(() => {
+    const wasCorrect = feedback?.isCorrect;
     setFeedback(null);
-    setHintLevel(0);
-    setAttempts(0);
-    if (feedback?.isCorrect || attempts >= 2) {
+
+    if (wasCorrect || attempts >= 2) {
+      setHintLevel(0);
+      setAttempts(0);
       if (qIdx >= worldQuestions.length - 1) {
         setMode('results');
         completePhase('play');
@@ -289,10 +268,14 @@ export default function PlayPhase({ state, dispatch, goToPhase, completePhase, s
     }
   }, [feedback, qIdx, worldQuestions.length, attempts, dispatch, completePhase]);
 
-  const handleHint = () => {
-    dispatch({ type: 'USE_HINT' });
-    setHintLevel(h => Math.min(h + 1, 2));
-    narrate(hintNarration(currentQ, hintLevel + 1), state.audioEnabled);
+  const handleOpenHint = () => {
+    const newLevel = Math.min(hintLevel + 1, 2);
+    if (hintLevel < 2) {
+      dispatch({ type: 'USE_HINT' });
+      setHintLevel(newLevel);
+    }
+    narrate(hintNarration(currentQ, newLevel), state.audioEnabled);
+    setShowHintModal(true);
   };
 
   const handleNextWorld = () => {
@@ -311,7 +294,7 @@ export default function PlayPhase({ state, dispatch, goToPhase, completePhase, s
 
   return (
     <div className="flex-col flex-center gap-2 w-full">
-      <div className="phase-chip">🎮 Phase 4 — Play</div>
+      <div className="phase-chip">🎮 Phase 4 — Practice</div>
 
       {mode === 'worldSelect' && (
         <WorldSelect
@@ -328,7 +311,7 @@ export default function PlayPhase({ state, dispatch, goToPhase, completePhase, s
               <div className="quiz-progress-fill" style={{ width: `${(qIdx / QS_PER_WORLD) * 100}%` }} />
             </div>
             <div className="quiz-label">
-              {WORLD_EMOJIS[state.currentWorld]} {WORLD_NAMES[state.currentWorld]} &nbsp;|&nbsp; {qIdx + 1} / {QS_PER_WORLD}
+              {WORLD_EMOJIS[state.currentWorld]} {WORLD_NAMES[state.currentWorld]} &nbsp;|&nbsp; Question {qIdx + 1} / {QS_PER_WORLD}
             </div>
           </div>
 
@@ -336,13 +319,18 @@ export default function PlayPhase({ state, dispatch, goToPhase, completePhase, s
             question={currentQ}
             onAnswer={handleAnswer}
             hintLevel={hintLevel}
-            onHint={handleHint}
+            onShowHint={handleOpenHint}
             attempts={attempts}
           />
 
-          <button className="btn-secondary" onClick={() => setMode('worldSelect')}>
-            ← World Map
-          </button>
+          <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem' }}>
+            <button className="btn-secondary" onClick={() => setShowExitModal(true)}>
+              ← World Map
+            </button>
+            <button className="btn-secondary" onClick={() => goToPhase('intro')}>
+              🏠 Home
+            </button>
+          </div>
         </>
       )}
 
@@ -359,12 +347,68 @@ export default function PlayPhase({ state, dispatch, goToPhase, completePhase, s
         />
       )}
 
+      {/* Feedback Modal Popup */}
       {feedback && (
-        <FeedbackOverlay
-          isCorrect={feedback.isCorrect}
-          question={currentQ}
-          earnedXP={feedback.earnedXP}
-          onNext={handleFeedbackNext}
+        <ModalPopup
+          isOpen={true}
+          type={feedback.isCorrect ? 'success' : 'error'}
+          title={feedback.isCorrect ? 'Excellent!' : 'Not Quite!'}
+          icon={feedback.isCorrect ? '🌟' : '💪'}
+          xpEarned={feedback.isCorrect ? feedback.earnedXP : 0}
+          primaryBtnText={
+            feedback.isCorrect
+              ? 'Next Question →'
+              : (attempts >= 2 ? 'Next Question →' : 'Try Again →')
+          }
+          onPrimary={handleFeedbackNext}
+        >
+          <div className="feedback-explanation">
+            {!feedback.isCorrect && attempts >= 2 && (
+              <div style={{ color: 'var(--accent-gold)', fontWeight: 800, fontSize: '1.2rem', marginBottom: '0.75rem', background: 'rgba(251, 191, 36, 0.15)', padding: '0.5rem 1rem', borderRadius: 'var(--radius-md)' }}>
+                Correct Answer: {currentQ.correctAnswer}
+              </div>
+            )}
+            <p style={{ fontSize: '1.05rem', lineHeight: 1.6 }}>
+              <FormattedText text={currentQ.explanation} />
+            </p>
+          </div>
+        </ModalPopup>
+      )}
+
+      {/* Hint Modal Popup */}
+      {showHintModal && currentQ && (
+        <ModalPopup
+          isOpen={true}
+          type="hint"
+          title={`Hint Level ${hintLevel}`}
+          icon="💡"
+          primaryBtnText="Got It!"
+          onPrimary={() => setShowHintModal(false)}
+          onClose={() => setShowHintModal(false)}
+        >
+          <div className="hint-modal-content">
+            <p style={{ fontSize: '1.05rem', lineHeight: 1.6 }}>
+              <FormattedText text={hintLevel === 1 ? currentQ.hint1 : currentQ.hint2} />
+            </p>
+          </div>
+        </ModalPopup>
+      )}
+
+      {/* Exit Confirmation Modal Popup */}
+      {showExitModal && (
+        <ModalPopup
+          isOpen={true}
+          type="exit"
+          title="Return to World Map?"
+          subtitle="Your progress in this world will be saved."
+          icon="🗺️"
+          primaryBtnText="Yes, Go Back"
+          onPrimary={() => {
+            setShowExitModal(false);
+            setMode('worldSelect');
+          }}
+          secondaryBtnText="Keep Practising"
+          onSecondary={() => setShowExitModal(false)}
         />
       )}
     </div>

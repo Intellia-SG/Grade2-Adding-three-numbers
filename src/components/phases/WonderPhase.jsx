@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { narrate, stopNarration } from '../../utils/audio.js';
 import { wonderNarration } from '../../utils/narration.js';
+import FormattedText from '../shared/FormattedText.jsx';
 
 /* ─── Balloon visual ──────────────────────────────────────────────── */
 function Balloon({ color, count, label, delay = '0s' }) {
@@ -59,37 +60,39 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
 
   return (
     <div className="wonder-root">
-      {/* ── Decorative orbiting blobs ── */}
+      {/* Decorative orbiting blobs */}
       <div className="wonder-blob wonder-blob-1" aria-hidden="true" />
       <div className="wonder-blob wonder-blob-2" aria-hidden="true" />
 
       <div className="wonder-inner">
 
-        {/* ── Badge / phase label ── */}
+        {/* Badge / phase label */}
         <div className="wonder-phase-badge">
           <span className="wonder-phase-dot" />
-          WONDER
+          WONDER PHASE
         </div>
 
-        {/* ── Mascot speech bubble ── */}
+        {/* Mascot speech bubble */}
         <div className="wonder-mascot-row">
           <div className="wonder-mascot-emoji">🤖</div>
           <div className="wonder-speech-bubble">
-            Hmm… I wonder something! 🤔
+            <FormattedText text="Hmm… I wonder something! 🤔" />
           </div>
         </div>
 
-        {/* ── Big question card ── */}
+        {/* Big question card */}
         <div className="wonder-question-card">
           <div className="wonder-question-glow" aria-hidden="true" />
           <p className="wonder-question-text">
-            Jake has three red balloons, four blue ones, and two yellow ones.
+            <FormattedText text="**Wei Ming** has **3 red balloons**, **4 blue ones**, and **2 yellow ones**." />
             <br />
-            <span className="wonder-question-highlight">How many balloons in all?</span>
+            <span className="wonder-question-highlight">
+              <FormattedText text="**How many balloons in all?**" />
+            </span>
           </p>
         </div>
 
-        {/* ── Visual balloon groups ── */}
+        {/* Visual balloon groups */}
         <div className="wonder-balloon-row">
           <Balloon color="red"    count={3} label="red"    delay="0s"    />
           <div className="wonder-plus">+</div>
@@ -100,16 +103,16 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
           <div className="wonder-question-mark">?</div>
         </div>
 
-        {/* ── Think-about-it hint ── */}
+        {/* Think-about-it hint */}
         <div className="wonder-hint-card">
           <span className="wonder-hint-icon">💡</span>
-          <p className="wonder-hint-text">
-            <strong>Think about it…</strong><br />
-            Can you count them all? Let's find out together!
-          </p>
+          <div className="wonder-hint-text">
+            <strong>Think about it…</strong>
+            <FormattedText text="Can you **count them all**? Let's find out together!" />
+          </div>
         </div>
 
-        {/* ── CTA buttons ── */}
+        {/* CTA buttons */}
         {!revealed ? (
           <button
             className="wonder-btn-primary"
@@ -131,7 +134,7 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
 
       </div>
 
-      {/* ── Inline styles / keyframes ── */}
+      {/* Inline styles / keyframes */}
       <style>{`
         .wonder-root {
           min-height: 100vh;
@@ -144,7 +147,6 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
           justify-content: center;
         }
 
-        /* blobs */
         .wonder-blob {
           position: fixed;
           border-radius: 50%;
@@ -169,7 +171,6 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
           50%      { transform: translate(40px,30px) scale(1.08); }
         }
 
-        /* inner layout */
         .wonder-inner {
           position: relative;
           z-index: 1;
@@ -182,7 +183,6 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
           padding-top: 1rem;
         }
 
-        /* phase badge */
         .wonder-phase-badge {
           display: flex;
           align-items: center;
@@ -209,7 +209,6 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
           50%      { opacity: 0.5; transform: scale(1.4); }
         }
 
-        /* mascot row */
         .wonder-mascot-row {
           display: flex;
           align-items: center;
@@ -235,7 +234,6 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
           position: relative;
         }
 
-        /* question card */
         .wonder-question-card {
           width: 100%;
           background: var(--bg-card);
@@ -267,7 +265,6 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
           color: var(--accent-gold);
         }
 
-        /* balloon row */
         .wonder-balloon-row {
           display: flex;
           align-items: center;
@@ -298,7 +295,6 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
           line-height: 1;
         }
 
-        /* hint card */
         .wonder-hint-card {
           display: flex;
           gap: 0.85rem;
@@ -328,7 +324,6 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
           font-size: 1rem;
         }
 
-        /* CTA primary */
         .wonder-btn-primary {
           background: linear-gradient(135deg, var(--primary) 0%, #fb923c 100%);
           color: #fff;
@@ -350,7 +345,6 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
           transform: scale(0.97);
         }
 
-        /* revealed state */
         .wonder-revealed {
           display: flex;
           flex-direction: column;
@@ -381,7 +375,6 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
         }
         .wonder-btn-continue:active { transform: scale(0.97); }
 
-        /* animations */
         @keyframes wonderFloat {
           0%,100% { transform: translateY(0px); }
           50%      { transform: translateY(-10px); }

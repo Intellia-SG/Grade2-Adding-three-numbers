@@ -3,7 +3,7 @@ import { fisherYatesShuffle } from './utils/shuffle.js';
 import { questionBank } from './data/questionBank.js';
 import { stopNarration, setMuted } from './utils/audio.js';
 import { checkBadges } from './utils/badgeEngine.js';
-import { calcXP, calcStars } from './utils/scoring.js';
+import { calcXP } from './utils/scoring.js';
 
 import IntroScreen from './components/IntroScreen.jsx';
 import ProgressMap from './components/ProgressMap.jsx';
@@ -17,6 +17,7 @@ import BadgePanel from './components/gamification/BadgePanel.jsx';
 import StreakCounter from './components/gamification/StreakCounter.jsx';
 import XPFloater from './components/gamification/XPFloater.jsx';
 import Confetti from './components/shared/Confetti.jsx';
+import ModalPopup from './components/shared/ModalPopup.jsx';
 
 // ── Background floating numbers ───────────────────────────────────────────────
 const BG_NUMS = ['3','7','12','25','8','45','10','4','6','15','20','9','18','3+4','7+3','5+5'];
@@ -103,7 +104,7 @@ function reducer(state, action) {
         lastEarnedXP: earnedXP,
       };
       const newBadges = checkBadges(newState);
-      return { ...newState, badges: [...newState.badges, ...newBadges] };
+      return { ...newState, badges: [...newState.badges, ...newBadges], newUnlockedBadges: newBadges };
     }
 
     case 'ANSWER_INCORRECT':
@@ -127,8 +128,11 @@ function reducer(state, action) {
       const newPhase = { ...state.phaseComplete, [action.payload]: true };
       const newState = { ...state, phaseComplete: newPhase };
       const newBadges = checkBadges(newState);
-      return { ...newState, badges: [...newState.badges, ...newBadges] };
+      return { ...newState, badges: [...newState.badges, ...newBadges], newUnlockedBadges: newBadges };
     }
+
+    case 'CLEAR_NEW_BADGES':
+      return { ...state, newUnlockedBadges: [] };
 
     case 'TOGGLE_AUDIO':
       return { ...state, audioEnabled: !state.audioEnabled };
@@ -147,13 +151,14 @@ export default function App() {
   const [showBadgePanel, setShowBadgePanel] = useState(false);
   const [xpFloater, setXpFloater] = useState(null);
   const [showConfetti, setShowConfetti] = useState(false);
+  const [unlockedBadgeModal, setUnlockedBadgeModal] = useState(null);
 
-  // Sync mute state into the audio engine whenever the toggle changes
+  // Sync mute state into audio engine
   useEffect(() => {
     setMuted(!state.audioEnabled);
   }, [state.audioEnabled]);
 
-  // Load and shuffle questions on mount
+  // Load and shuffle questions
   useEffect(() => {
     const shuffled = fisherYatesShuffle(questionBank);
     dispatch({ type: 'LOAD_QUESTIONS', payload: shuffled });
@@ -165,6 +170,14 @@ export default function App() {
       setXpFloater({ value: state.lastEarnedXP, key: Date.now() });
     }
   }, [state.xp]);
+
+  // Check new unlocked badges
+  useEffect(() => {
+    if (state.newUnlockedBadges?.length > 0) {
+      setUnlockedBadgeModal(state.newUnlockedBadges[0]);
+      dispatch({ type: 'CLEAR_NEW_BADGES' });
+    }
+  }, [state.newUnlockedBadges]);
 
   // Confetti on phase complete
   useEffect(() => {
@@ -208,8 +221,6 @@ export default function App() {
 
       {/* Top bar */}
       <header className="top-bar">
-        <div className="top-bar-logo">✦ Intellia SG</div>
-
         {state.phase !== 'intro' && (
           <ProgressMap phase={state.phase} phaseComplete={state.phaseComplete} goToPhase={goToPhase} />
         )}
@@ -217,24 +228,35 @@ export default function App() {
         <div className="top-bar-actions">
           {state.phase !== 'intro' && (
             <>
+              <button
+                className="home-btn"
+                onClick={() => goToPhase('intro')}
+                title="Return to Home Screen"
+              >
+                🏠 Home
+              </button>
               <StreakCounter streak={state.streak} />
               <XPTracker xp={state.xp} />
               <button
                 className="home-btn"
                 onClick={() => setShowBadgePanel(true)}
                 title="View badges"
-              >🏆</button>
+              >🏆 Badges</button>
             </>
           )}
-          <button
-            className="audio-btn"
-            onClick={() => dispatch({ type: 'TOGGLE_AUDIO' })}
-            aria-label={state.audioEnabled ? 'Mute audio' : 'Unmute audio'}
-          >
-            {state.audioEnabled ? '🔊' : '🔇'}
-          </button>
         </div>
       </header>
+
+      {/* Fixed Right-Center Sound/Audio Toggle */}
+      <button
+        className="floating-audio-toggle"
+        onClick={() => dispatch({ type: 'TOGGLE_AUDIO' })}
+        aria-label={state.audioEnabled ? 'Mute audio' : 'Unmute audio'}
+        title={state.audioEnabled ? 'Sound ON (Click to Mute)' : 'Sound MUTED (Click to Unmute)'}
+      >
+        <span className="floating-audio-icon">{state.audioEnabled ? '🔊' : '🔇'}</span>
+        <span className="floating-audio-label">{state.audioEnabled ? 'Sound ON' : 'Muted'}</span>
+      </button>
 
       {/* Phase content */}
       <main className="app-shell">
@@ -252,6 +274,19 @@ export default function App() {
         <BadgePanel
           badges={state.badges}
           onClose={() => setShowBadgePanel(false)}
+        />
+      )}
+
+      {unlockedBadgeModal && (
+        <ModalPopup
+          isOpen={true}
+          type="achievement"
+          title="New Badge Unlocked!"
+          subtitle={unlockedBadgeModal.name || 'Awesome milestone achieved!'}
+          icon="🏆"
+          primaryBtnText="Awesome!"
+          onPrimary={() => setUnlockedBadgeModal(null)}
+          onClose={() => setUnlockedBadgeModal(null)}
         />
       )}
 

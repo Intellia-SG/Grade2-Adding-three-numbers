@@ -2,8 +2,9 @@ import React, { useEffect } from 'react';
 import { narrate, stopNarration } from '../../utils/audio.js';
 import { storyNarration } from '../../utils/narration.js';
 import { storyPanels } from '../../data/storyContent.js';
+import FormattedText from '../shared/FormattedText.jsx';
 
-/* ─── Empty image placeholder ─────────────────────────────────────── */
+/* ─── Story image placeholder ─────────────────────────────────────── */
 function StoryImage({ panel }) {
   if (panel.image) {
     return (
@@ -80,13 +81,15 @@ export default function StoryPhase({ state, dispatch, goToPhase, completePhase }
         {/* phase badge */}
         <div className="story-phase-badge">
           <span className="story-phase-dot" />
-          STORY
+          STORY PHASE
         </div>
 
         {/* mascot speech bubble */}
         <div className="story-mascot-row">
           <div className="story-mascot-emoji">🤖</div>
-          <div className="story-speech-bubble">{panel.mascotLine}</div>
+          <div className="story-speech-bubble">
+            <FormattedText text={panel.mascotLine} />
+          </div>
         </div>
 
         {/* image placeholder */}
@@ -94,15 +97,21 @@ export default function StoryPhase({ state, dispatch, goToPhase, completePhase }
 
         {/* text content */}
         <div className="story-content">
-          <h2 className="story-title">{panel.title}</h2>
-          <p className="story-body">{panel.body}</p>
+          <h2 className="story-title">
+            <FormattedText text={panel.title} />
+          </h2>
+          <p className="story-body">
+            <FormattedText text={panel.body} />
+          </p>
         </div>
 
         {/* glowing question box */}
         {panel.question && (
           <div className="story-question-card">
             <div className="story-question-glow" aria-hidden="true" />
-            <p className="story-question-text">✨ {panel.question} ✨</p>
+            <p className="story-question-text">
+              ✨ <FormattedText text={panel.question} /> ✨
+            </p>
           </div>
         )}
 
@@ -132,6 +141,9 @@ export default function StoryPhase({ state, dispatch, goToPhase, completePhase }
           <button className="story-btn-back" onClick={goBack}>
             ← Back
           </button>
+          <button className="story-btn-back" onClick={() => goToPhase('intro')}>
+            🏠 Home
+          </button>
           <button className="story-btn-next" onClick={goNext}>
             {isLast ? '✏️ Continue' : 'Next →'}
           </button>
@@ -152,7 +164,6 @@ export default function StoryPhase({ state, dispatch, goToPhase, completePhase }
           justify-content: center;
         }
 
-        /* blobs */
         .story-blob {
           position: fixed;
           border-radius: 50%;
@@ -177,7 +188,6 @@ export default function StoryPhase({ state, dispatch, goToPhase, completePhase }
           50%      { transform: translate(-30px,25px) scale(1.07); }
         }
 
-        /* inner */
         .story-inner {
           position: relative;
           z-index: 1;
@@ -190,7 +200,6 @@ export default function StoryPhase({ state, dispatch, goToPhase, completePhase }
           padding-top: 1rem;
         }
 
-        /* phase badge */
         .story-phase-badge {
           display: flex;
           align-items: center;
@@ -217,7 +226,6 @@ export default function StoryPhase({ state, dispatch, goToPhase, completePhase }
           50%      { opacity: 0.5; transform: scale(1.4); }
         }
 
-        /* mascot */
         .story-mascot-row {
           display: flex;
           align-items: center;
@@ -237,16 +245,15 @@ export default function StoryPhase({ state, dispatch, goToPhase, completePhase }
         .story-speech-bubble {
           background: #fff;
           color: var(--bg-deep);
-          padding: 0.7rem 1.2rem;
+          padding: 0.85rem 1.4rem;
           border-radius: 1.5rem 1.5rem 1.5rem 0.25rem;
           font-family: var(--font-body);
-          font-size: clamp(0.85rem, 2.2vw, 1rem);
-          font-weight: 700;
-          max-width: 300px;
-          box-shadow: 0 6px 24px rgba(0,0,0,0.25);
+          font-size: clamp(1.1rem, 2.8vw, 1.35rem);
+          font-weight: 800;
+          max-width: 380px;
+          box-shadow: 0 8px 28px rgba(0,0,0,0.3);
         }
 
-        /* ── image placeholder ── */
         .story-img-placeholder {
           width: 100%;
           background: var(--bg-card);
@@ -294,71 +301,76 @@ export default function StoryPhase({ state, dispatch, goToPhase, completePhase }
         }
         .story-img-label {
           font-family: var(--font-body);
-          font-size: 0.9rem;
-          font-weight: 700;
-          color: rgba(255,255,255,0.3);
+          font-size: 1.1rem;
+          font-weight: 800;
+          color: rgba(255,255,255,0.6);
           text-align: center;
-          max-width: 220px;
+          max-width: 280px;
         }
         .story-img-hint {
           font-family: var(--font-body);
-          font-size: 0.75rem;
-          color: rgba(255,255,255,0.18);
+          font-size: 0.85rem;
+          color: rgba(255,255,255,0.3);
           letter-spacing: 0.04em;
         }
 
-        /* content */
         .story-content {
           width: 100%;
           text-align: center;
         }
         .story-title {
           font-family: var(--font-display);
-          font-size: clamp(1.5rem, 4.5vw, 2.4rem);
+          font-size: clamp(2.2rem, 5.5vw, 3.2rem);
           background: linear-gradient(135deg, var(--accent-gold) 0%, var(--primary) 100%);
           -webkit-background-clip: text;
           background-clip: text;
           -webkit-text-fill-color: transparent;
-          margin-bottom: 0.75rem;
+          margin-bottom: 1rem;
           line-height: 1.25;
+          font-weight: 800;
         }
         .story-body {
           font-family: var(--font-body);
-          font-size: clamp(0.9rem, 2.5vw, 1.05rem);
-          line-height: 1.75;
-          color: var(--text-muted);
-          max-width: 640px;
+          font-size: clamp(1.35rem, 3.5vw, 1.75rem);
+          line-height: 1.7;
+          color: #ffffff;
+          font-weight: 700;
+          max-width: 760px;
           margin: 0 auto;
+          background: rgba(255, 255, 255, 0.06);
+          border: 1.5px solid rgba(255, 255, 255, 0.15);
+          border-radius: var(--radius-xl);
+          padding: 1.5rem 1.75rem;
+          box-shadow: 0 8px 30px rgba(0,0,0,0.3);
         }
 
-        /* question card */
         .story-question-card {
           width: 100%;
           background: var(--bg-card);
           border: 2px solid rgba(167,139,250,0.4);
           border-radius: var(--radius-xl);
-          padding: 1.75rem 1.5rem;
+          padding: 2rem 1.75rem;
           text-align: center;
           position: relative;
           overflow: hidden;
-          box-shadow: 0 0 32px rgba(167,139,250,0.18), var(--shadow-card);
+          box-shadow: 0 0 32px rgba(167,139,250,0.22), var(--shadow-card);
         }
         .story-question-glow {
           position: absolute;
           inset: 0;
-          background: radial-gradient(ellipse at 50% 0%, rgba(167,139,250,0.15) 0%, transparent 65%);
+          background: radial-gradient(ellipse at 50% 0%, rgba(167,139,250,0.18) 0%, transparent 65%);
           pointer-events: none;
         }
         .story-question-text {
           font-family: var(--font-display);
-          font-size: clamp(1.2rem, 3.5vw, 1.85rem);
+          font-size: clamp(1.4rem, 4vw, 2rem);
           color: var(--text-white);
           position: relative;
           z-index: 1;
-          line-height: 1.4;
+          line-height: 1.45;
+          font-weight: 800;
         }
 
-        /* dots */
         .story-dots {
           display: flex;
           gap: 0.5rem;
@@ -383,7 +395,6 @@ export default function StoryPhase({ state, dispatch, goToPhase, completePhase }
           background: rgba(255,255,255,0.45);
         }
 
-        /* nav */
         .story-nav {
           display: flex;
           gap: 1rem;

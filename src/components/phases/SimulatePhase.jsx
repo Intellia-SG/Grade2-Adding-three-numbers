@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { narrate, stopNarration } from '../../utils/audio.js';
 import { simulateStationIntro } from '../../utils/narration.js';
 import ThreePartBond from '../shared/ThreePartBond.jsx';
+import FormattedText from '../shared/FormattedText.jsx';
+import ModalPopup from '../shared/ModalPopup.jsx';
 
 // ── Station 1: Counter Collector ──────────────────────────────────────────────
 function CounterCollector({ onComplete }) {
@@ -11,7 +13,6 @@ function CounterCollector({ onComplete }) {
   const [countC, setCountC] = useState(0);
   const [poured, setPoured] = useState(false);
 
-  const total = countA + countB + countC;
   const fullA = countA >= A, fullB = countB >= B, fullC = countC >= C;
   const allFull = fullA && fullB && fullC;
 
@@ -24,7 +25,7 @@ function CounterCollector({ onComplete }) {
   return (
     <div className="flex-col flex-center gap-2 w-full">
       <p style={{ color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', fontSize: '0.9rem' }}>
-        Click each basket to add items one by one. Fill all three baskets!
+        <FormattedText text="Click each basket to add items one by one. **Fill all three baskets!**" />
       </p>
 
       <div className="baskets-row">
@@ -73,7 +74,7 @@ function CounterCollector({ onComplete }) {
 // ── Station 2: Ten-Frame Builder ──────────────────────────────────────────────
 function TenFrameBuilder({ onComplete }) {
   const A = 6, B = 4, C = 5;
-  const [step, setStep] = useState(0); // 0=place A, 1=place B, 2=make10, 3=add C, 4=done
+  const [step, setStep] = useState(0);
   const [cells, setCells] = useState(Array(20).fill(null));
   const [done, setDone] = useState(false);
 
@@ -118,7 +119,7 @@ function TenFrameBuilder({ onComplete }) {
   return (
     <div className="flex-col flex-center gap-2 w-full">
       <p style={{ color: 'var(--text-muted)', fontWeight: 700, textAlign: 'center', fontSize: '0.9rem' }}>
-        Use Make-a-Ten strategy: {A} + {B} + {C} = ?
+        <FormattedText text={`Use **Make-a-Ten strategy**: **${A} + ${B} + ${C} = ?**`} />
       </p>
 
       <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: 'var(--radius-lg)', padding: '1rem', width: '100%', maxWidth: 320, margin: '0 auto' }}>
@@ -161,7 +162,6 @@ function NumberRace({ onComplete }) {
   const [qIdx, setQIdx] = useState(0);
   const [input, setInput] = useState('');
   const [result, setResult] = useState(null);
-  const [score, setScore] = useState(0);
 
   const q = RACE_QUESTIONS[qIdx];
 
@@ -169,7 +169,6 @@ function NumberRace({ onComplete }) {
     const val = parseInt(input);
     if (val === q.sum) {
       setResult('correct');
-      setScore(s => s + 1);
     } else {
       setResult('incorrect');
     }
@@ -238,16 +237,18 @@ function NumberRace({ onComplete }) {
 
 // ── Main SimulatePhase ────────────────────────────────────────────────────────
 const STATIONS = [
-  { id: 0, name: 'Counter Collector', icon: '🧺' },
-  { id: 1, name: 'Ten-Frame Builder', icon: '🔟' },
-  { id: 2, name: 'Number Race',       icon: '🏁' },
+  { id: 0, name: 'Counter Collector', icon: '🧺', desc: 'Drag the objects from each basket into the big tray. Watch your number bond fill up!' },
+  { id: 1, name: 'Ten-Frame Builder', icon: '🔟', desc: 'Find two numbers that make ten. Then add the third number. Make-a-Ten is your superpower!' },
+  { id: 2, name: 'Number Race',       icon: '🏁', desc: 'Complete the number sentence. Use a strategy if you need a hint!' },
 ];
 
 export default function SimulatePhase({ state, dispatch, goToPhase, completePhase }) {
   const station = state.currentSimStation;
+  const [showIntroModal, setShowIntroModal] = useState(false);
 
   useEffect(() => {
     narrate(simulateStationIntro(station), state.audioEnabled);
+    setShowIntroModal(true);
     return () => stopNarration();
   }, [station, state.audioEnabled]);
 
@@ -292,9 +293,31 @@ export default function SimulatePhase({ state, dispatch, goToPhase, completePhas
         {station === 2 && <NumberRace onComplete={markDone} />}
       </div>
 
-      <button className="btn-secondary" onClick={() => goToPhase('story')} style={{ alignSelf: 'flex-start' }}>
-        ← Back to Story
-      </button>
+      <div style={{ display: 'flex', gap: '0.75rem', alignSelf: 'flex-start' }}>
+        <button className="btn-secondary" onClick={() => goToPhase('story')}>
+          ← Back to Story
+        </button>
+        <button className="btn-secondary" onClick={() => goToPhase('intro')}>
+          🏠 Home
+        </button>
+      </div>
+
+      {/* Station Instruction Popup */}
+      {showIntroModal && (
+        <ModalPopup
+          isOpen={true}
+          type="instruction"
+          title={`Station ${station + 1}: ${STATIONS[station].name}`}
+          icon={STATIONS[station].icon}
+          primaryBtnText="Let's Build! 🚀"
+          onPrimary={() => setShowIntroModal(false)}
+          onClose={() => setShowIntroModal(false)}
+        >
+          <p style={{ fontSize: '1.05rem', lineHeight: 1.6, textAlign: 'center' }}>
+            <FormattedText text={STATIONS[station].desc} />
+          </p>
+        </ModalPopup>
+      )}
     </div>
   );
 }

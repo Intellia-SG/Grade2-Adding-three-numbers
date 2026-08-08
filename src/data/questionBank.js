@@ -2,19 +2,9 @@
 // 100 question objects: 10 types × 10 questions each
 
 import { generateDistractors } from '../utils/scoring.js';
+import { fisherYatesShuffle } from '../utils/shuffle.js';
 
-function makeOptions(correct) {
-  const distractors = generateDistractors(correct, 3);
-  const all = [correct, ...distractors];
-  // Shuffle
-  for (let i = all.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [all[i], all[j]] = [all[j], all[i]];
-  }
-  return all;
-}
-
-export const questionBank = [
+const rawQuestionBank = [
   // ── Q1: Three 1-digit addends (type: three_addends) ──────────────────────
   { id:'Q1_001', type:'three_addends', world:0, difficulty:1, a:3, b:4, c:6, sum:13,
     missingSlot:'sum', questionText:'What is 3 + 4 + 6?', visual:'sentence',
@@ -725,3 +715,9 @@ export const questionBank = [
     hint2:'45 + 45 = 90. Then 90 + 5 = 95.',
     explanation:'45 + 45 + 5 = 95. Doubles: 45 + 45 = 90, then 90 + 5 = 95.' },
 ];
+
+// Shuffle option order for every question object so correct answers are randomly distributed across all positions
+export const questionBank = rawQuestionBank.map(q => ({
+  ...q,
+  options: fisherYatesShuffle(q.options),
+}));
