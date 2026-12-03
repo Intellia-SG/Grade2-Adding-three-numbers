@@ -5,7 +5,7 @@ import { say, ask, cheer, emphasize, think, celebrate, instruct, encourage } fro
 
 export function wonderNarration() {
   return [
-    ask("Wei Ming has three red balloons, four blue ones, and two yellow ones. How many balloons in all?"),
+    ask("Jake has three red balloons, four blue ones, and two yellow ones. How many balloons in all?"),
     encourage("Can you count them all? Let's find out together!"),
   ];
 }

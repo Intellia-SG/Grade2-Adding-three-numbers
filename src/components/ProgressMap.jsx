@@ -21,19 +21,18 @@ export default function ProgressMap({ phase, phaseComplete, goToPhase }) {
             {i > 0 && (
               <div className={`progress-connector ${phaseComplete[PHASES[i-1].key] ? 'done' : ''}`} />
             )}
-            <div
+            <button
+              type="button"
               className="progress-step"
-              onClick={() => isDone || isActive ? goToPhase(p.key) : null}
+              onClick={() => goToPhase(p.key)}
               title={p.label}
-              role="button"
-              tabIndex={isDone || isActive ? 0 : -1}
               aria-current={isActive ? 'step' : undefined}
-              aria-label={`${p.label} ${isDone ? '(complete)' : isActive ? '(current)' : '(locked)'}`}
+              aria-label={`${p.label}${isDone ? ' (complete)' : isActive ? ' (current)' : ''}`}
             >
               <div className={`progress-dot ${dotClass}`}>
                 {isDone ? '✓' : p.num}
               </div>
-            </div>
+            </button>
           </React.Fragment>
         );
       })}

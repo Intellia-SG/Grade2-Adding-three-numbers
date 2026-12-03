@@ -84,7 +84,7 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
         <div className="wonder-question-card">
           <div className="wonder-question-glow" aria-hidden="true" />
           <p className="wonder-question-text">
-            <FormattedText text="**Wei Ming** has **3 red balloons**, **4 blue ones**, and **2 yellow ones**." />
+            <FormattedText text="**Jake** has **3 red balloons**, **4 blue ones**, and **2 yellow ones**." />
             <br />
             <span className="wonder-question-highlight">
               <FormattedText text="**How many balloons in all?**" />
@@ -94,11 +94,11 @@ export default function WonderPhase({ state, dispatch, goToPhase, completePhase 
 
         {/* Visual balloon groups */}
         <div className="wonder-balloon-row">
-          <Balloon color="red"    count={3} label="red"    delay="0s"    />
+          <Balloon color="red" count={3} label="red" delay="0s" />
           <div className="wonder-plus">+</div>
-          <Balloon color="blue"   count={4} label="blue"   delay="0.4s"  />
+          <Balloon color="blue" count={4} label="blue" delay="0.4s" />
           <div className="wonder-plus">+</div>
-          <Balloon color="yellow" count={2} label="yellow" delay="0.8s"  />
+          <Balloon color="yellow" count={2} label="yellow" delay="0.8s" />
           <div className="wonder-equals">=</div>
           <div className="wonder-question-mark">?</div>
         </div>
