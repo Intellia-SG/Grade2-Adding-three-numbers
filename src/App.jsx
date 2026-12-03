@@ -84,6 +84,9 @@ function reducer(state, action) {
     case 'ADVANCE_SIM_STATION':
       return { ...state, currentSimStation: Math.min(state.currentSimStation + 1, 2) };
 
+    case 'SET_SIM_STATION':
+      return { ...state, currentSimStation: action.payload };
+
     case 'LOAD_QUESTIONS':
       return { ...state, questionSet: action.payload, currentQuestion: 0 };
 

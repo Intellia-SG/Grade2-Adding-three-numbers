@@ -12,11 +12,11 @@ export function wonderNarration() {
 
 export function storyNarration(panelIndex) {
   const panels = [
-    [say("Wei Ming loves helping at his uncle's fruit stall. Today there are three big trays of fruit. One tray has twelve apples, one has twenty-five oranges, and one has eight mangoes. Uncle asks: How many fruits are there altogether?")],
-    [think("Wei Ming starts by counting every single fruit. He groups them all together into one big pile and counts from the beginning. It works — but it takes a long time!")],
-    [emphasize("Then his uncle whispers a secret! Look for two numbers that make ten! Twelve and eight make twenty! Then add twenty-five. That is so much faster!")],
+    [say("Maya loves helping at her uncle's fruit stall. Today there are three big trays of fruit. One tray has twelve apples, one has twenty-five oranges, and one has eight mangoes. Uncle asks: How many fruits are there altogether?")],
+    [think("Maya starts by counting every single fruit. She groups them all together into one big pile and counts from the beginning. It works — but it takes a long time!")],
+    [emphasize("Then her uncle whispers a secret! Look for two numbers that make ten! Twelve and eight make twenty! Then add twenty-five. That is so much faster!")],
     [encourage("You can also start with the biggest number. Start with twenty-five, then add twelve, then add eight. Hop along the number line. Twenty-five... thirty-seven... forty-five!")],
-    [celebrate("Wei Ming chose Make a Ten because it was the fastest. The answer is forty-five fruits! Uncle is so proud of Wei Ming. Now you try!")],
+    [celebrate("Maya chose Make a Ten because it was the fastest. The answer is forty-five fruits! Uncle is so proud of Maya. Now you try!")],
   ];
   return panels[panelIndex] || [];
 }

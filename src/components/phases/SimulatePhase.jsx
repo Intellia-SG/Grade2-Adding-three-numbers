@@ -166,7 +166,8 @@ function NumberRace({ onComplete }) {
   const q = RACE_QUESTIONS[qIdx];
 
   const check = () => {
-    const val = parseInt(input);
+    if (!input) return;
+    const val = parseInt(input, 10);
     if (val === q.sum) {
       setResult('correct');
     } else {
@@ -273,12 +274,15 @@ export default function SimulatePhase({ state, dispatch, goToPhase, completePhas
       {/* Station tabs */}
       <div className="station-tabs">
         {STATIONS.map(s => (
-          <div
+          <button
             key={s.id}
+            type="button"
             className={`station-tab ${s.id === station ? 'active' : ''} ${state.simStationsComplete[s.id] ? 'done' : ''}`}
+            onClick={() => dispatch({ type: 'SET_SIM_STATION', payload: s.id })}
+            aria-current={s.id === station ? 'step' : undefined}
           >
             {state.simStationsComplete[s.id] ? '✅' : s.icon} {s.name}
-          </div>
+          </button>
         ))}
       </div>
 
